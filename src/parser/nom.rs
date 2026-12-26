@@ -143,7 +143,21 @@ fn p_narration(input: &str) -> IResult<&str, Narration> {
 fn p_text_part(input: &str) -> IResult<&str, TextPart> {
     alt((
         // Normal text
-        //map(is_not("\r\n{"), |s: &str| TextPart::Text(s.to_string())),
+        map(is_not("\r\n{"), |s: &str| TextPart::Text(s.to_string())),
+        // map(escaped(none_of("\r\n{\"\\"), '\\', tag("\"")), |s: &str| {
+        //     TextPart::Text(s.to_string())
+        // }),
+        // Interpolation
+        map(delimited(tag("{"), p_expression, tag("}")), |e| {
+            TextPart::Expression(e)
+        }),
+    ))
+    .parse(input)
+}
+
+fn p_text_part2(input: &str) -> IResult<&str, TextPart> {
+    alt((
+        // Normal text
         map(escaped(none_of("\r\n{\"\\"), '\\', tag("\"")), |s: &str| {
             TextPart::Text(s.to_string())
         }),
@@ -218,7 +232,7 @@ fn p_expression(input: &str) -> IResult<&str, Expression> {
 }
 
 fn p_string(input: &str) -> IResult<&str, Vec<TextPart>> {
-    delimited(tag("\""), many1(p_text_part), tag("\"")).parse(input)
+    delimited(tag("\""), many1(p_text_part2), tag("\"")).parse(input)
 }
 
 fn p_integer_decimal(input: &str) -> IResult<&str, i32> {

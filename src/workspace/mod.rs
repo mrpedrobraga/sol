@@ -36,7 +36,7 @@ pub struct WorkspaceAlreadyExists;
 #[error("Canceled.")]
 pub struct ActionCanceled;
 
-pub const SOL_MANIFEST_FILENAME: &'static str = "index.sol";
+pub const SOL_MANIFEST_FILENAME: &str = "index.sol";
 
 pub fn init(path: PathBuf) -> Result<(), InitError> {
     let manifest_path = path.join(SOL_MANIFEST_FILENAME);
